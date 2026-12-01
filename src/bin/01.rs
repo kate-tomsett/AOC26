@@ -35,12 +35,14 @@ pub fn multiply_min_max_n_values(input: &str, n: usize, descending: bool) -> Opt
 
 pub fn part_one(input: &str) -> Option<u64> {
     let result = multiply_min_max_n_values(input, 3, true);
+    #[cfg(debug_assertions)]
     println!("Result for part 1: {}", result.unwrap());
     result
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
     let result = multiply_min_max_n_values(input, 3, false);
+    #[cfg(debug_assertions)]
     println!("Result for part 2: {}", result.unwrap());
     result
 }
