@@ -2,60 +2,84 @@ use std::collections::{HashMap, HashSet};
 
 advent_of_code::solution!(4);
 
-struct LineData {
-    original: Vec<char>,
-    unique: Vec<char>,
-}
+// checks if there is a set of instructions this length that can be repeated to print this barcode
+fn is_valid_instruction_set(barcode: &[char], potential_length: usize) -> bool {
+    let mut instructions: HashMap<usize, char> = HashMap::new();
 
-pub fn part_one(input: &str) -> Option<u64> {
-    let barcodes: Vec<LineData> = input
-        .lines()
-        .map(|line| {
-            let original: Vec<char> = line.chars().collect();
-            let mut seen = HashSet::new();
-            let unique: Vec<char> = original
-                .iter()
-                .copied()
-                .filter(|&c| c != '?' && seen.insert(c))
-                .collect();
-            // get vector of barcodes in the input. Store original barcode and unique characters in a struct.
-            LineData { original, unique }
-        })
-        .collect();
-
-    let mut total = 0;
-
-    for barcode in &barcodes {
-        let mut num_instructions = barcode.unique.len();
-        let mut satisfied = false;
-        if num_instructions == 0 {
-            satisfied = true;
-            total = total + 1;
+    // loop over every colour in the barcode. 
+    for (colour_index, &colour) in barcode.iter().enumerate() {
+        // if this colour is a ? then any colour can be printed here so doesn't stop this instruction set from working
+        if colour == '?' {
+            continue;
         }
-        'outer: while !satisfied {
-            let mut instructions: HashMap<usize, char> = HashMap::new();
-            for (index, &ch) in barcode.original.iter().enumerate() {
-                if ch == '?' {
-                    continue;
-                }
-                let temp = index % num_instructions;
-                let existing = *instructions.entry(temp).or_insert(ch);
-                if existing != ch {
-                    num_instructions += 1;
-                    continue 'outer;
-                }
-            }
-            satisfied = true;
-            //println! {"For barcode {:?} I have found these instructions {:?} and num_instructions {}",barcode.original,instructions,num_instructions};
+
+        // this gives us which index in to the repeating instruction set would print this colour in the barcode
+        let instruction_index = colour_index % potential_length;
+
+        // if this slot in the instruction set doesn't already have a colour to print, then use the current colour
+        // if this slot in the instruction set does have a colour, then return it.
+        let colour_in_instruction = *instructions.entry(instruction_index).or_insert(colour);
+
+        // this repeating instruction set wouldn't work if it printed a colour that doesn't match this colour in the barcode
+        if colour_in_instruction != colour {
+            return false;
         }
-        total = total + num_instructions;
     }
 
-    Some(total as u64)
+    // we have made it here if all colours in our barcode match those given if this instruction set were to repeat
+    true
 }
 
-pub fn part_two(_input: &str) -> Option<u64> {
-    None
+
+pub fn part_one(input: &str) -> Option<u64> {
+
+    let mut total_num_instructions = 0;
+
+    for line in input.trim().lines(){
+        // for every line in the input, get a vector of chars (colours) for the barcode
+        let barcode: Vec<char> = line.chars().collect();
+
+        // get the number of unique colours (non ?). This is the minimum number of instructions needed to reprint this barcode
+        let unique_count = barcode.iter().filter(|&&colour| colour != '?').collect::<HashSet<_>>().len();
+
+        // this is a minimum of 1 instruction as '?????' only needs 1 instruction repeated
+        let mut num_instructions = unique_count.max(1);
+
+        // check if there is a valid instruction set that is this length that can be repeated to print the barcode
+        // if there isn't one, then we increase the length of the instruction set
+        while !is_valid_instruction_set(&barcode, num_instructions) {
+            num_instructions += 1;
+        }
+
+        // sum total number of instructions needed to reprint each barcode
+        total_num_instructions += num_instructions;
+    }
+
+    Some(total_num_instructions as u64)
+}
+
+pub fn part_two(input: &str) -> Option<u64> {
+
+    // filter the new lines out of the input to get one long vector of chars (colours) in this barcode
+    let full_barcode: Vec<char> = input
+        .chars()
+        .filter(|&colour| colour != '\n')
+        .collect();
+
+    // get the number of unique colours (non ?). This is the minimum number of instructions needed to reprint this barcode
+    let unique_count = full_barcode.iter().filter(|&&colour| colour != '?').collect::<HashSet<_>>().len();
+
+    // this is a minimum of 1 instruction as '?????' only needs 1 instruction repeated
+    let mut total_num_instructions = unique_count.max(1);
+
+    // check if there is a valid instruction set that is this length that can be repeated to print the barcode
+    // if there isn't one, then we increase the length of the instruction set
+    while !is_valid_instruction_set(&full_barcode, total_num_instructions) {
+        total_num_instructions += 1;
+    }
+
+    // return the final number of instructions needed to reprint this barcode
+    Some(total_num_instructions as u64)
 }
 
 #[cfg(test)]
@@ -64,7 +88,7 @@ mod tests {
 
     #[test]
     fn test_part_one() {
-        let result = part_one(&advent_of_code::template::read_file("examples", DAY));
+        let result = part_one(&advent_of_code::template::read_file_part("examples", DAY, 1));
         assert_eq!(
             result,
             Some(16),
@@ -76,7 +100,13 @@ mod tests {
 
     #[test]
     fn test_part_two() {
-        let result = part_two(&advent_of_code::template::read_file("examples", DAY));
-        assert_eq!(result, None);
+        let result = part_two(&&advent_of_code::template::read_file_part("examples", DAY, 2));
+        assert_eq!(
+            result,
+            Some(16),
+            "Test for part two failed: expected {:?} got {:?}",
+            Some(16),
+            result
+        );
     }
 }
