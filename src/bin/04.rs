@@ -6,7 +6,7 @@ advent_of_code::solution!(4);
 fn is_valid_instruction_set(barcode: &[char], potential_length: usize) -> bool {
     let mut instructions: HashMap<usize, char> = HashMap::new();
 
-    // loop over every colour in the barcode. 
+    // loop over every colour in the barcode.
     for (colour_index, &colour) in barcode.iter().enumerate() {
         // if this colour is a ? then any colour can be printed here so doesn't stop this instruction set from working
         if colour == '?' {
@@ -30,17 +30,19 @@ fn is_valid_instruction_set(barcode: &[char], potential_length: usize) -> bool {
     true
 }
 
-
 pub fn part_one(input: &str) -> Option<u64> {
-
     let mut total_num_instructions = 0;
 
-    for line in input.trim().lines(){
+    for line in input.trim().lines() {
         // for every line in the input, get a vector of chars (colours) for the barcode
         let barcode: Vec<char> = line.chars().collect();
 
         // get the number of unique colours (non ?). This is the minimum number of instructions needed to reprint this barcode
-        let unique_count = barcode.iter().filter(|&&colour| colour != '?').collect::<HashSet<_>>().len();
+        let unique_count = barcode
+            .iter()
+            .filter(|&&colour| colour != '?')
+            .collect::<HashSet<_>>()
+            .len();
 
         // this is a minimum of 1 instruction as '?????' only needs 1 instruction repeated
         let mut num_instructions = unique_count.max(1);
@@ -59,15 +61,15 @@ pub fn part_one(input: &str) -> Option<u64> {
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-
     // filter the new lines out of the input to get one long vector of chars (colours) in this barcode
-    let full_barcode: Vec<char> = input
-        .chars()
-        .filter(|&colour| colour != '\n')
-        .collect();
+    let full_barcode: Vec<char> = input.chars().filter(|&colour| colour != '\n').collect();
 
     // get the number of unique colours (non ?). This is the minimum number of instructions needed to reprint this barcode
-    let unique_count = full_barcode.iter().filter(|&&colour| colour != '?').collect::<HashSet<_>>().len();
+    let unique_count = full_barcode
+        .iter()
+        .filter(|&&colour| colour != '?')
+        .collect::<HashSet<_>>()
+        .len();
 
     // this is a minimum of 1 instruction as '?????' only needs 1 instruction repeated
     let mut total_num_instructions = unique_count.max(1);
@@ -88,7 +90,9 @@ mod tests {
 
     #[test]
     fn test_part_one() {
-        let result = part_one(&advent_of_code::template::read_file_part("examples", DAY, 1));
+        let result = part_one(&advent_of_code::template::read_file_part(
+            "examples", DAY, 1,
+        ));
         assert_eq!(
             result,
             Some(16),
@@ -100,7 +104,9 @@ mod tests {
 
     #[test]
     fn test_part_two() {
-        let result = part_two(&&advent_of_code::template::read_file_part("examples", DAY, 2));
+        let result = part_two(&&advent_of_code::template::read_file_part(
+            "examples", DAY, 2,
+        ));
         assert_eq!(
             result,
             Some(16),
